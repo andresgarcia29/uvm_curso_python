@@ -7,4 +7,10 @@ respuesta = requests.get(
 )
 
 datos = respuesta.json()
-print(datos["rates"]["MXN"])
+
+precio_del_dolar_en_pesos = datos["rates"]["MXN"]
+
+total_dolares = int(input("Cuantos dolares quieres convertir en pesos: "))
+
+print("El total es: ", str(total_dolares * precio_del_dolar_en_pesos))
+
