@@ -38,7 +38,7 @@ def extraer_specs(descripcion: str) -> dict:
 
 
 def cargar_laptops() -> pd.DataFrame:
-    with sqlite3.connect(f"file:{BASE_DE_DATOS}?mode=ro", uri=True) as conexion:
+    with sqlite3.connect(BASE_DE_DATOS.as_uri() + "?mode=ro", uri=True) as conexion:
         laptops = pd.read_sql_query(CONSULTA, conexion)
     specs = pd.DataFrame(laptops["descripcion"].map(extraer_specs).tolist())
     return pd.concat([laptops, specs], axis=1).dropna()

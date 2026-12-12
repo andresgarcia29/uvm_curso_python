@@ -68,9 +68,9 @@
   section.activa .specs mark { animation: resaltar 0.5s forwards; animation-delay: var(--d); }
   @keyframes resaltar { to { background: var(--c); color: #0f1117; } }
   .celdas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7em; }
-  .celda { background: var(--codigo); border-top: 4px solid var(--c); border-radius: 0 0 10px 10px;
+  .celda { background: var(--codigo); border: 1px solid var(--c); border-radius: 10px;
     padding: 0.5em 0.8em; opacity: 0.12; transform: translateY(-14px); }
-  .celda small { display: block; color: var(--suave); font-size: 0.65em; font-family: ui-monospace, Menlo, monospace; }
+  .celda small { display: block; color: var(--c); font-size: 0.65em; font-family: ui-monospace, Menlo, monospace; }
   .celda b { font-size: 1.6em; }
   .celda em { display: block; color: var(--suave); font-size: 0.55em; font-style: normal; }
   section.activa .celda { animation: aparecer 0.5s forwards; animation-delay: calc(var(--d) + 0.35s); }

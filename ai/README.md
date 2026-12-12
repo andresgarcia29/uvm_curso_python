@@ -6,14 +6,25 @@ Clase básica usando las 117 laptops de `radar.db` (las que scrapeamos con `tien
 
 ## Preparar
 
-Desde la raíz del proyecto:
+Todo se corre **desde la raíz del proyecto**, no desde dentro de `ai/`.
+
+Mac / Linux:
 
 ```bash
 source .venv/bin/activate
 pip install -r ai/requirements.txt
 ```
 
-> `scipy<1.15` está fijado a propósito: la 1.15 no carga en macOS reciente y rompe scikit-learn.
+Windows (PowerShell):
+
+```powershell
+.venv\Scripts\activate
+pip install -r ai\requirements.txt
+```
+
+> `scipy<1.15` solo se fija en Mac con Python 3.10: ahí la 1.15 no carga y rompe scikit-learn. En Windows y en Python 3.11+ se instala la versión más nueva.
+>
+> Si `pip install` falla, no se instala **nada** (por eso luego sale `No module named 'pyarrow'`). Arregla el error y vuelve a correrlo.
 
 ## Los 4 pasos
 
@@ -30,6 +41,9 @@ python ai/features.py
 python ai/modelo_precio.py
 python ai/grupos.py
 ```
+
+> Si ves `can't open file '...\ai\ai\big_data.py'`, estás dentro de `ai/`: regresa con `cd ..`.
+> La primera vez `big_data.py` tarda unos segundos sin imprimir nada porque está generando los 3 millones de filas.
 
 ## Resultados esperados
 

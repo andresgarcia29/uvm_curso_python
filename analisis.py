@@ -24,7 +24,7 @@ def mas_caro(precios: pd.DataFrame) -> str:
 
 
 def main() -> None:
-    conexion = sqlite3.connect(f"file:{BASE_DE_DATOS}?mode=ro", uri=True)
+    conexion = sqlite3.connect(BASE_DE_DATOS.as_uri() + "?mode=ro", uri=True)
     precios = pd.read_sql_query(
         CONSULTA, conexion, parse_dates=["modified_at"]
     )
