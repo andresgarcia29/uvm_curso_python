@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Big Data y Machine Learning desde cero</title>
+<style>
+  :root {
+    --fondo: #0f1117; --texto: #e8e8ef; --suave: #9aa0b4; --acento: #7c9cff;
+    --verde: #5fd3a0; --naranja: #ffb86b; --rojo: #ff7b8a; --codigo: #171a23;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--fondo); color: var(--texto);
+    font: 400 26px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  section { position: absolute; inset: 0; padding: 7vh 9vw; display: none;
+    flex-direction: column; justify-content: center; gap: 0.9em; }
+  section.activa { display: flex; }
+  .parte { color: var(--acento); font-size: 0.7em; letter-spacing: 0.12em;
+    text-transform: uppercase; font-weight: 600; }
+  h1 { font-size: 2.6em; line-height: 1.1; }
+  h2 { font-size: 1.7em; line-height: 1.15; }
+  p, li { color: var(--suave); max-width: 38em; }
+  strong { color: var(--texto); }
+  ul, ol { padding-left: 1.2em; display: grid; gap: 0.35em; }
+  .grande { font-size: 1.5em; color: var(--texto); }
+  .verde { color: var(--verde); } .naranja { color: var(--naranja); } .rojo { color: var(--rojo); }
+  pre { background: var(--codigo); border: 1px solid #262a38; border-radius: 12px;
+    padding: 0.9em 1.1em; font: 0.78em/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+    overflow-x: auto; max-width: 100%; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--naranja); }
+  pre code { color: var(--texto); }
+  pre .kw { color: #c792ea; } pre .str { color: var(--verde); } pre .num { color: var(--naranja); }
+  pre .com { color: #8f96ad; font-style: italic; }
+  pre[data-archivo]::before { content: "📄 " attr(data-archivo); display: block;
+    color: var(--acento); font-size: 0.85em; margin-bottom: 0.6em; padding-bottom: 0.5em;
+    border-bottom: 1px solid #262a38; }
+  pre.terminal { background: #0a0c10; font-size: 0.68em; line-height: 1.4; }
+  pre.terminal::before { content: "▸ Terminal"; display: block; color: var(--suave); margin-bottom: 0.6em; }
+  .prompt { color: var(--verde); }
+  .datos table { font-size: 0.7em; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; align-items: start; }
+  .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8em; }
+  .tarjeta { background: var(--codigo); border: 1px solid #262a38; border-radius: 12px; padding: 0.8em 1em; }
+  .tarjeta b { display: block; color: var(--texto); font-size: 1.05em; }
+  .tarjeta span { color: var(--suave); font-size: 0.75em; }
+  .tarjeta .n { color: var(--acento); font-weight: 700; font-size: 1.3em; }
+  table { border-collapse: collapse; font-size: 0.85em; }
+  th, td { padding: 0.35em 0.9em; text-align: left; border-bottom: 1px solid #262a38; }
+  th { color: var(--suave); font-weight: 500; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  img { max-height: 58vh; max-width: 100%; border-radius: 12px; background: #fff; }
+  .goal { border-left: 4px solid var(--verde); padding-left: 1em; }
+  .flujo { font-size: 1.1em; color: var(--texto); }
+  .flujo i { color: var(--acento); font-style: normal; padding: 0 0.4em; }
+  .lienzo { display: block; width: 100%; height: 46vh; }
+  .portada { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2em; align-items: center; }
+  .portada .lienzo { height: 62vh; }
+  .portada h1 { font-size: 2.2em; }
+  .icono { font-size: 1.6em; display: block; margin-bottom: 0.2em; }
+  .escala { display: grid; gap: 0.6em; max-width: 46em; }
+  .barra-escala { display: grid; grid-template-columns: 11em 1fr; align-items: center; gap: 1em; font-size: 0.8em; }
+  .barra-escala span { color: var(--suave); }
+  .barra-escala i { display: block; height: 1.4em; border-radius: 6px; background: var(--c); width: 0; }
+  section.activa .barra-escala i { animation: crecer 1s ease-out forwards; animation-delay: var(--d); }
+  @keyframes crecer { to { width: var(--w); } }
+  .specs { font: 1.05em/1.6 ui-monospace, "SF Mono", Menlo, monospace; background: var(--codigo);
+    border: 1px solid #262a38; border-radius: 12px; padding: 0.8em 1.1em; }
+  .specs mark { background: transparent; color: inherit; border-radius: 6px; padding: 0 0.15em; }
+  section.activa .specs mark { animation: resaltar 0.5s forwards; animation-delay: var(--d); }
+  @keyframes resaltar { to { background: var(--c); color: #0f1117; } }
+  .celdas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7em; }
+  .celda { background: var(--codigo); border-top: 4px solid var(--c); border-radius: 0 0 10px 10px;
+    padding: 0.5em 0.8em; opacity: 0.12; transform: translateY(-14px); }
+  .celda small { display: block; color: var(--suave); font-size: 0.65em; font-family: ui-monospace, Menlo, monospace; }
+  .celda b { font-size: 1.6em; }
+  .celda em { display: block; color: var(--suave); font-size: 0.55em; font-style: normal; }
+  section.activa .celda { animation: aparecer 0.5s forwards; animation-delay: calc(var(--d) + 0.35s); }
+  @keyframes aparecer { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    section.activa .specs mark { animation: none; background: var(--c); color: #0f1117; }
+    section.activa .celda { animation: none; opacity: 1; transform: none; }
+    section.activa .barra-escala i { animation: none; width: var(--w); }
+  }
+  #barra { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--acento); transition: width 0.2s; }
+  #contador { position: fixed; right: 1.2em; bottom: 0.8em; color: #8a90a6; font-size: 0.6em; }
+</style>
+</head>
+<body>
+
+<section>
+  <div class="portada">
+    <div>
+      <div class="parte">Bootcamp Python</div>
+      <h1>Big Data y<br>Machine Learning,<br>desde cero</h1>
+      <p class="grande">Con las 117 laptops que ya scrapeamos.</p>
+    </div>
+    <canvas class="lienzo" data-anim="kmeans" data-mini aria-label="Animación: las 117 laptops agrupándose solas"></canvas>
+  </div>
+</section>
+
+<section>
+  <div class="parte">Goal de la clase</div>
+  <h2 class="goal">Entrenar tu primer modelo que <span class="verde">predice el precio</span> de una laptop.</h2>
+  <p>Y de paso: saber cuándo tus datos son "Big" y cómo encontrar grupos sin que nadie te diga cuáles son.</p>
+</section>
+
+<section>
+  <div class="parte">Qué vamos a ver</div>
+  <h2>4 pasos, 4 archivos</h2>
+  <div class="pasos">
+    <div class="tarjeta"><span class="icono">🗄️</span><span class="n">1</span><b>Big Data</b><span>big_data.py</span></div>
+    <div class="tarjeta"><span class="icono">🔤</span><span class="n">2</span><b>Features</b><span>features.py</span></div>
+    <div class="tarjeta"><span class="icono">📈</span><span class="n">3</span><b>Modelo</b><span>modelo_precio.py</span></div>
+    <div class="tarjeta"><span class="icono">🧩</span><span class="n">4</span><b>Grupos</b><span>grupos.py</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="parte">De dónde venimos</div>
+  <h2>Lo que ya construimos</h2>
+  <p class="flujo">tienda.py <i>→</i> laptops.csv <i>→</i> radar.db <i>→</i> pandas</p>
+  <p><strong>117</strong> laptops · <strong>8,424</strong> precios mensuales (2021–2026)</p>
+</section>
+
+
+<section class="datos">
+  <div class="parte">Los datos</div>
+  <h2>Qué hay en radar.db</h2>
+  <div class="dos">
+    <div>
+      <p><strong>product</strong> · 117 filas</p>
+      <table>
+        <tr><th>id</th><th>name</th><th>description</th></tr>
+        <tr><td>0</td><td>Asus VivoBook X441NA</td><td>14", Celeron N3450, 4GB, 128GB SSD…</td></tr>
+        <tr><td>1</td><td>Prestigio SmartBook 133S</td><td>13.3" FHD, Celeron N3350, 4GB, 32GB…</td></tr>
+        <tr><td>…</td><td>…</td><td>…</td></tr>
+      </table>
+    </div>
+    <div>
+      <p><strong>price</strong> · 8,424 filas (117 × 72 meses)</p>
+      <table>
+        <tr><th>product_id</th><th class="num">price_mxn</th><th class="num">price_usd</th><th>modified_at</th></tr>
+        <tr><td>0</td><td class="num">5,897.17</td><td class="num">295.99</td><td>2021-01-01</td></tr>
+        <tr><td>0</td><td class="num">5,902.11</td><td class="num">290.79</td><td>2021-02-01</td></tr>
+        <tr><td>…</td><td class="num">…</td><td class="num">…</td><td>…</td></tr>
+      </table>
+    </div>
+  </div>
+  <p>Para ML usamos <strong>el precio de enero 2021</strong>: es el precio real de la tienda. Los demás meses los simulamos nosotros.</p>
+</section>
+
+<!-- ============ PARTE 1 ============ -->
+
+<section>
+  <div class="parte">1 · Big Data</div>
+  <h2>¿Qué es Big Data?</h2>
+  <p class="grande">Datos que <span class="naranja">no caben en la memoria</span> de tu computadora.</p>
+  <div class="escala">
+    <div class="barra-escala"><span>radar.db · 8,424</span><i style="--c: var(--acento); --w: 43%; --d: 0.2s"></i></div>
+    <div class="barra-escala"><span>Nuestra demo · 3,000,000</span><i style="--c: var(--naranja); --w: 72%; --d: 0.7s"></i></div>
+    <div class="barra-escala"><span>Big Data · 1,000,000,000+</span><i style="--c: var(--rojo); --w: 100%; --d: 1.2s"></i></div>
+  </div>
+  <p>Escala logarítmica: cada salto es <strong>cientos de veces</strong> más grande.</p>
+</section>
+
+<section>
+  <div class="parte">1 · Big Data</div>
+  <h2>Forma 1: todo de golpe</h2>
+<pre data-archivo="ai/big_data.py · todo_de_golpe()"><code>ventas = pd.read_csv(ARCHIVO_CSV)   # 3 millones de filas a la RAM
+ventas.groupby("product_id")["price_mxn"].mean()</code></pre>
+  <p>Fácil… pero ocupa <strong class="rojo">273 MB</strong> de RAM. Con 1,000 millones de filas, tu laptop se rinde.</p>
+</section>
+
+<section>
+  <div class="parte">1 · Big Data</div>
+  <h2>Forma 2: por pedazos</h2>
+<pre data-archivo="ai/big_data.py · por_pedazos()"><code>for pedazo in pd.read_csv(ARCHIVO_CSV, chunksize=500_000):
+    grupo = pedazo.groupby("product_id")["price_mxn"]
+    sumas = grupo.sum().add(sumas, fill_value=0)      # guardo solo el resumen
+    conteos = grupo.count().add(conteos, fill_value=0)
+
+promedio = sumas / conteos</code></pre>
+  <p><strong>Lee → resume → tira → repite.</strong> Solo <strong class="verde">46 MB</strong> en RAM, sin importar el tamaño del archivo.</p>
+</section>
+
+<section>
+  <div class="parte">1 · Big Data</div>
+  <h2>Así se ve en tu memoria</h2>
+  <canvas class="lienzo" data-anim="ram" aria-label="Animación: cargar todo de golpe desborda la RAM, por pedazos siempre cabe"></canvas>
+</section>
+
+<section>
+  <div class="parte">1 · Big Data</div>
+  <h2>Forma 3: Parquet</h2>
+<pre data-archivo="ai/big_data.py · generar_datos() y con_parquet()"><code>ventas.to_parquet("ventas_grandes.parquet")
+
+pd.read_parquet(ARCHIVO_PARQUET, columns=["product_id", "price_mxn"])</code></pre>
+  <p>Guarda <strong>por columnas</strong> y comprimido. Solo lee las columnas que pides.</p>
+</section>
+
+<section>
+  <div class="parte">1 · Big Data</div>
+  <h2>Filas vs columnas</h2>
+  <canvas class="lienzo" data-anim="parquet" aria-label="Animación: CSV lee todas las celdas fila por fila, Parquet solo las 2 columnas pedidas"></canvas>
+</section>
+
+<section>
+  <div class="parte">1 · Big Data</div>
+  <h2>Resultados</h2>
+  <table>
+    <tr><th></th><th class="num">Tiempo</th><th class="num">RAM</th><th class="num">Disco</th></tr>
+    <tr><td>1. Todo de golpe (CSV)</td><td class="num">0.36 s</td><td class="num rojo">273 MB</td><td class="num">80 MB</td></tr>
+    <tr><td>2. Por pedazos (CSV)</td><td class="num">0.35 s</td><td class="num verde">46 MB</td><td class="num">80 MB</td></tr>
+    <tr><td>3. Parquet, 2 columnas</td><td class="num verde">0.10 s</td><td class="num">—</td><td class="num verde">28 MB</td></tr>
+  </table>
+  <p>Las 3 dan <strong>el mismo resultado</strong>. Lo comprobamos con <code>assert</code>.</p>
+</section>
+
+
+<section>
+  <div class="parte">1 · Big Data</div>
+  <h2>Ejecútalo</h2>
+<pre class="terminal"><code><span class="prompt">$ python ai/big_data.py</span>
+Generar 3,000,000 filas        3.66 s   <span class="com">← solo la primera vez</span>
+
+Tamaño CSV:     80 MB
+Tamaño Parquet: 28 MB
+RAM con todo de golpe:  273 MB
+RAM con un pedazo:      46 MB
+
+1. Todo de golpe (CSV)         0.36 s
+2. Por pedazos de 500,000      0.35 s
+3. Parquet, 2 columnas         0.10 s
+
+Las 3 formas dan el mismo promedio por producto ✔</code></pre>
+</section>
+
+<!-- ============ PARTE 2 ============ -->
+
+<section>
+  <div class="parte">2 · Features</div>
+  <h2>¿Qué es Machine Learning?</h2>
+  <p class="flujo">Ejemplos <i>→</i> el modelo aprende el patrón <i>→</i> predice casos nuevos</p>
+  <p class="grande">No le damos reglas. <span class="verde">Le damos ejemplos.</span></p>
+</section>
+
+<section>
+  <div class="parte">2 · Features</div>
+  <h2>El modelo solo entiende números</h2>
+  <p>Texto que escribió la tienda:</p>
+  <div class="specs">Dell Latitude 5480, <mark style="--c: var(--acento); --d: 0.4s">14"</mark> FHD, Core <mark style="--c: var(--naranja); --d: 1.2s">i7</mark>-7600U, <mark style="--c: var(--verde); --d: 2s">8GB</mark>, 1TB, <mark style="--c: #c792ea; --d: 2.8s">GeForce</mark> GT930MX</div>
+  <p>Números que necesita el modelo (<strong>features</strong>):</p>
+  <div class="celdas">
+    <div class="celda" style="--c: var(--acento); --d: 0.4s"><small>pantalla</small><b>14</b><em>número antes de "</em></div>
+    <div class="celda" style="--c: var(--naranja); --d: 1.2s"><small>procesador</small><b>3</b><em>i7 = 3</em></div>
+    <div class="celda" style="--c: var(--verde); --d: 2s"><small>ram_gb</small><b>8</b><em>primer ___GB</em></div>
+    <div class="celda" style="--c: #c792ea; --d: 2.8s"><small>gpu</small><b>1</b><em>dice GeForce</em></div>
+    <div class="celda" style="--c: var(--rojo); --d: 3.6s"><small>ssd</small><b>0</b><em>no dice SSD</em></div>
+  </div>
+</section>
+
+<section>
+  <div class="parte">2 · Features</div>
+  <h2>De texto a columnas con regex</h2>
+<pre data-archivo="ai/features.py · extraer_specs()"><code>def extraer_specs(descripcion: str) -> dict:
+    return {
+        "ram_gb": buscar_numero(r"(\d+)GB", descripcion),        # primer número antes de GB
+        "pantalla": buscar_numero(r'(\d+(?:\.\d)?)"', descripcion),  # número antes de "
+        "ssd": int("SSD" in descripcion),                        # sí = 1, no = 0
+        "gpu": int(bool(re.search(r"GTX|GeForce|Radeon", descripcion))),
+        "procesador": nivel_procesador(descripcion),             # i7=3, i5=2, i3=1
+    }</code></pre>
+</section>
+
+<section>
+  <div class="parte">2 · Features</div>
+  <h2>Un bug real de esta clase</h2>
+<pre data-archivo="ai/features.py · línea de ram_gb"><code>"..., Celeron N3350, 4GB DDR3L, 128GB, Windows 10"
+<span class="com">#  con r"(\d+)GB,"  →  ram_gb = 128  ✗</span>
+<span class="com">#  con r"(\d+)GB"   →  ram_gb = 4    ✔</span></code></pre>
+  <p class="grande">El <span class="naranja">80%</span> del trabajo de ML es limpiar datos.</p>
+  <p>Por eso <code>features.py</code> tiene un <code>assert</code> con un ejemplo conocido.</p>
+</section>
+
+
+<section>
+  <div class="parte">2 · Features</div>
+  <h2>Ejecútalo</h2>
+<pre class="terminal"><code><span class="prompt">$ python ai/features.py</span>
+                          producto  precio_usd  ram_gb  pantalla  ssd  gpu  procesador
+0       Asus VivoBook X441NA-GA190      295.99     4.0      14.0    1    0           0
+1  Prestigio SmartBook 133S Dark …      299.00     4.0      13.3    0    0           0
+3                    Aspire E1-510      306.99     4.0      15.6    0    0           0
+8         Acer Aspire A315-31-C33J      379.94     4.0      15.6    0    0           0
+9        Acer Aspire ES1-572 Black      379.95     4.0      15.6    1    0           1
+
+117 laptops con specs completas</code></pre>
+  <p>De texto a una tabla de números: <strong>listo para el modelo</strong>.</p>
+</section>
+
+<!-- ============ PARTE 3 ============ -->
+
+<section>
+  <div class="parte">3 · Modelo</div>
+  <h2>Regresión lineal</h2>
+<pre><code>precio = a·ram + b·pantalla + c·ssd + d·gpu + e·procesador + base</code></pre>
+  <p>El modelo busca los números <strong>a, b, c, d, e</strong> que mejor explican los precios reales.</p>
+</section>
+
+<section>
+  <div class="parte">3 · Modelo</div>
+  <h2>Así aprende: prueba, mide el error, ajusta</h2>
+  <canvas class="lienzo" data-anim="regresion" aria-label="Animación: una línea se ajusta a los precios reales según el procesador y el error baja"></canvas>
+  <p>Con <strong>1 sola feature</strong> (procesador) para poder dibujarlo. Las líneas rojas son el error de cada laptop.</p>
+</section>
+
+<section>
+  <div class="parte">3 · Modelo</div>
+  <h2>¿Por qué separar train y test?</h2>
+  <p>Si estudias con las respuestas del examen, sacas 10… <span class="rojo">pero no aprendiste.</span></p>
+  <canvas class="lienzo" style="height: 30vh" data-anim="division" aria-label="Animación: 117 laptops se revuelven y se separan en 93 de train y 24 de test"></canvas>
+<pre data-archivo="ai/modelo_precio.py"><code>X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42      # 80% para aprender, 20% para el examen
+)</code></pre>
+</section>
+
+<section>
+  <div class="parte">3 · Modelo</div>
+  <h2>Entrenar = 2 líneas</h2>
+<pre data-archivo="ai/modelo_precio.py"><code>modelo = LinearRegression()
+modelo.fit(X_train, y_train)          # aprende con 93 laptops
+
+predicciones = modelo.predict(X_test) # examen con 24 que nunca vio
+mean_absolute_error(y_test, predicciones)</code></pre>
+</section>
+
+<section>
+  <div class="parte">3 · Modelo</div>
+  <h2>Ejecútalo</h2>
+<pre class="terminal"><code><span class="prompt">$ python ai/modelo_precio.py</span>
+Entrenamos con 93 laptops y probamos con 24
+Error promedio: $197.00 USD
+Precio promedio real: $895.89 USD
+
+¿Cuánto suma cada spec al precio?
+  ram_gb          +2.83 USD
+  pantalla       -83.60 USD
+  ssd           +110.42 USD
+  gpu           +196.33 USD
+  procesador    +219.38 USD
+
+Laptop nueva (8GB, 15.6", SSD, i5): $869.02 USD</code></pre>
+</section>
+
+<section>
+  <div class="parte">3 · Modelo</div>
+  <h2>¿Qué aprendió?</h2>
+  <div class="dos">
+    <table>
+      <tr><th>Spec</th><th class="num">Suma al precio</th></tr>
+      <tr><td>procesador (nivel)</td><td class="num verde">+$219</td></tr>
+      <tr><td>gpu</td><td class="num verde">+$196</td></tr>
+      <tr><td>ssd</td><td class="num verde">+$110</td></tr>
+      <tr><td>ram_gb (por GB)</td><td class="num">+$3</td></tr>
+      <tr><td>pantalla (por pulgada)</td><td class="num rojo">−$84</td></tr>
+    </table>
+    <div>
+      <p>Error promedio: <strong class="naranja">$197</strong><br>sobre un precio promedio de $896.</p>
+      <p>🤔 ¿Por qué una pantalla más grande <em>baja</em> el precio?</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="parte">3 · Modelo</div>
+  <h2>Predecir una laptop que no existe</h2>
+<pre data-archivo="ai/modelo_precio.py"><code>nueva = pd.DataFrame([{"ram_gb": 8, "pantalla": 15.6, "ssd": 1, "gpu": 0, "procesador": 2}])
+modelo.predict(nueva)</code></pre>
+  <p class="grande">→ <span class="verde">$869 USD</span></p>
+</section>
+
+<!-- ============ PARTE 4 ============ -->
+
+<section>
+  <div class="parte">4 · Grupos</div>
+  <h2>Supervisado vs no supervisado</h2>
+  <div class="dos">
+    <div class="tarjeta"><b>Supervisado</b><span>Le damos la respuesta (el precio) y aprende a predecirla.<br>→ modelo_precio.py</span></div>
+    <div class="tarjeta"><b>No supervisado</b><span>No hay respuesta. Busca grupos parecidos solo.<br>→ grupos.py</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="parte">4 · Grupos</div>
+  <h2>KMeans en 3 pasos</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.6fr; align-items: center">
+    <ol>
+      <li>Pon <strong>3 centros</strong> al azar.</li>
+      <li>Cada laptop se va con el <strong>centro más cercano</strong>.</li>
+      <li>Mueve cada centro al <strong>promedio</strong> de su grupo. Repite.</li>
+    </ol>
+    <canvas class="lienzo" style="height: 58vh" data-anim="kmeans" aria-label="Animación de KMeans con las 117 laptops reales"></canvas>
+  </div>
+</section>
+
+<section>
+  <div class="parte">4 · Grupos</div>
+  <h2>El código</h2>
+<pre data-archivo="ai/grupos.py"><code><span class="com"># Escalar: si no, el precio (cientos) aplasta a la RAM (unidades)</span>
+datos = StandardScaler().fit_transform(laptops[COLUMNAS])
+
+laptops["grupo"] = KMeans(n_clusters=3, random_state=42).fit_predict(datos)</code></pre>
+</section>
+
+<section>
+  <div class="parte">4 · Grupos</div>
+  <h2>Ejecútalo</h2>
+<pre class="terminal"><code><span class="prompt">$ python ai/grupos.py</span>
+       precio_usd  ram_gb  pantalla  ssd  gpu  procesador  laptops
+grupo
+0           456.5     4.2      15.2  0.6  0.0         0.7       42
+2          1123.8    11.9      16.0  0.7  1.0         2.5       39
+1          1205.5     8.2      13.6  0.9  0.0         2.2       36
+
+Gráfica guardada en ai/grupos.png</code></pre>
+  <p>Cada fila es el <strong>promedio</strong> de su grupo. ¿Qué tienen en común?</p>
+</section>
+
+<section>
+  <div class="parte">4 · Grupos</div>
+  <h2>Lo que encontró</h2>
+  <div class="dos">
+    <img src="grupos.png" alt="Gráfica de pantalla contra precio con 3 grupos de laptops">
+    <table>
+      <tr><th>Grupo</th><th class="num">Precio</th><th>Pista</th></tr>
+      <tr><td>0 · Básicas</td><td class="num">$457</td><td>4 GB, sin GPU</td></tr>
+      <tr><td>1 · Ultraligeras</td><td class="num">$1,206</td><td>13.6", SSD</td></tr>
+      <tr><td>2 · Gamer</td><td class="num">$1,124</td><td>GPU, 16"</td></tr>
+    </table>
+  </div>
+  <p>KMeans no sabe nombres. <strong>Los nombres se los ponemos nosotros.</strong></p>
+</section>
+
+<!-- ============ CIERRE ============ -->
+
+<section>
+  <div class="parte">Resumen</div>
+  <h2>Hoy aprendimos</h2>
+  <ul>
+    <li><strong>Big Data</strong>: no cabe en RAM → pedazos o Parquet.</li>
+    <li><strong>Feature</strong>: convertir texto en números.</li>
+    <li><strong>Modelo</strong>: aprende de ejemplos, no de reglas.</li>
+    <li><strong>Train / test</strong>: no hacer trampa en el examen.</li>
+    <li><strong>Clustering</strong>: grupos sin respuestas.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="parte">Reto</div>
+  <h2>¿Puedes bajar el error de $197?</h2>
+  <p>Agrega una feature nueva en <code>features.py</code>: tamaño de disco, marca, sistema operativo…</p>
+<pre class="terminal"><code><span class="prompt">$ source .venv/bin/activate</span>
+<span class="prompt">$ python ai/big_data.py</span>
+<span class="prompt">$ python ai/features.py</span>
+<span class="prompt">$ python ai/modelo_precio.py</span>
+<span class="prompt">$ python ai/grupos.py</span></code></pre>
+</section>
+
+<div id="barra"></div>
+<div id="contador"></div>
+
+<script>
+  const TOKENS = /(r?"[^"]*"|r?'[^']*')|\b(def|return|for|in|import|from|if|not|and|int|bool|dict|str)\b|\b\d[\d_.]*\b/g;
+  document.querySelectorAll("pre:not(.terminal) code").forEach((bloque) => {
+    if (bloque.querySelector("span")) return;
+    bloque.innerHTML = bloque.innerHTML
+      .split("\n")
+      .map((linea) => {
+        const [codigo, ...comentario] = linea.split("#");
+        const resaltado = codigo.replace(TOKENS, (texto, cadena, palabra) =>
+          `<span class="${cadena ? "str" : palabra ? "kw" : "num"}">${texto}</span>`
+        );
+        return comentario.length
+          ? `${resaltado}<span class="com">#${comentario.join("#")}</span>`
+          : resaltado;
+      })
+      .join("\n");
+  });
+
+  const LAPTOPS = [[14.0,296,0],[13.3,299,0],[13.3,299,0],[15.6,307,0],[15.6,322,0],[15.6,356,0],[15.6,364,0],[15.6,373,0],[15.6,380,0],[15.6,380,1],[15.6,391,0],[15.6,394,0],[15.6,399,0],[15.6,400,0],[13.3,404,0],[15.6,409,0],[15.6,410,1],[17.3,410,0],[15.6,411,0],[15.6,417,0],[14.0,433,0],[15.6,436,1],[15.6,436,1],[15.6,440,2],[15.6,455,2],[15.6,455,1],[15.6,457,1],[15.6,466,2],[15.6,469,1],[15.6,469,1],[14.0,484,1],[15.6,486,2],[15.6,488,1],[13.3,489,0],[15.6,489,2],[15.6,495,1],[15.6,497,2],[15.6,498,1],[15.6,521,2],[13.3,565,1],[15.6,578,2],[15.6,582,2],[15.6,610,2],[15.6,679,2],[15.6,679,2],[14.0,729,2],[14.0,740,2],[15.6,746,3],[15.6,799,2],[15.6,809,2],[15.6,899,2],[15.6,999,3],[12.5,1034,1],[14.0,1096,3],[15.6,1098,2],[17.3,1099,2],[15.6,1099,3],[13.3,1102,2],[12.5,1103,2],[14.0,1110,2],[15.6,1113,2],[13.3,1115,2],[17.3,1124,2],[15.6,1124,3],[17.3,1124,2],[14.0,1134,2],[15.6,1134,3],[14.0,1140,2],[15.6,1141,3],[14.0,1143,2],[15.6,1144,3],[15.6,1144,2],[15.6,1149,3],[15.6,1149,3],[15.6,1150,2],[13.3,1154,3],[14.0,1170,2],[15.6,1178,2],[15.6,1179,2],[15.6,1179,3],[14.0,1188,2],[17.3,1188,3],[15.6,1199,3],[15.6,1199,3],[13.9,1200,2],[13.3,1203,2],[12.2,1212,2],[17.3,1222,3],[12.5,1224,2],[15.6,1235,3],[14.0,1238,3],[15.6,1239,3],[12.5,1245,2],[17.3,1259,3],[13.0,1260,2],[14.0,1271,3],[13.3,1273,2],[13.3,1282,2],[13.3,1295,2],[15.6,1299,3],[14.0,1310,3],[12.5,1312,2],[14.0,1327,3],[13.0,1333,2],[15.6,1337,3],[14.0,1338,3],[15.6,1341,3],[13.0,1348,2],[14.0,1349,2],[13.3,1362,2],[12.5,1366,3],[14.0,1381,3],[15.6,1399,3],[17.3,1399,3],[17.3,1769,0],[17.3,1769,0],[15.6,1799,3]];
+  const C = { azul: "#7c9cff", naranja: "#ffb86b", verde: "#5fd3a0", rojo: "#ff7b8a",
+    morado: "#c792ea", texto: "#e8e8ef", suave: "#9aa0b4", linea: "#262a38", apagado: "#3a3f52" };
+  const COLORES_GRUPO = [C.azul, C.naranja, C.verde];
+  const MOVIMIENTO_REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PAUSA_FINAL = 2.5;
+
+  const azar = (semilla) => () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  const suave = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const mezcla = (a, b, t) => a + (b - a) * t;
+  const escala = (v, min, max) => (v - min) / (max - min);
+  const PANTALLA = [Math.min(...LAPTOPS.map((l) => l[0])) - 0.3, Math.max(...LAPTOPS.map((l) => l[0])) + 0.3];
+  const PRECIO = [0, 1900];
+
+  function animar(canvas, duracion, dibujar) {
+    const r = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * r; canvas.height = h * r;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(r, r);
+    const cuadro = (t) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "15px system-ui, -apple-system, sans-serif";
+      ctx.textBaseline = "middle";
+      dibujar({ ctx, w, h, mini: "mini" in canvas.dataset }, t);
+    };
+    if (MOVIMIENTO_REDUCIDO) { cuadro(duracion); return () => {}; }
+    const inicio = performance.now();
+    let id;
+    const paso = (ahora) => {
+      cuadro(Math.min(Math.max(0, (ahora - inicio) / 1000) % (duracion + PAUSA_FINAL), duracion));
+      id = requestAnimationFrame(paso);
+    };
+    id = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(id);
+  }
+
+  function texto(ctx, contenido, x, y, color = C.suave, alinear = "center", tamano = 15, peso = 400) {
+    ctx.font = `${peso} ${tamano}px system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = color; ctx.textAlign = alinear; ctx.fillText(contenido, x, y);
+  }
+
+  function circulo(ctx, x, y, radio, color, alfa = 0.85) {
+    ctx.globalAlpha = alfa; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, radio, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function caja(ctx, x, y, w, h, relleno, borde, radio = 6) {
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, radio);
+    if (relleno) { ctx.fillStyle = relleno; ctx.fill(); }
+    if (borde) { ctx.strokeStyle = borde; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+
+  function plano({ ctx, w, h, mini }, etiquetaX, etiquetaY, marcasX = []) {
+    const m = mini ? { i: 8, d: 8, a: 8, b: 8 } : { i: 84, d: 20, a: 40, b: 50 };
+    if (!mini) {
+      ctx.strokeStyle = C.linea; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(m.i, m.a); ctx.lineTo(m.i, h - m.b); ctx.lineTo(w - m.d, h - m.b); ctx.stroke();
+      texto(ctx, etiquetaX, (m.i + w - m.d) / 2, h - 16);
+      ctx.save(); ctx.translate(16, (m.a + h - m.b) / 2); ctx.rotate(-Math.PI / 2);
+      texto(ctx, etiquetaY, 0, 0); ctx.restore();
+    }
+    const a = (x, y) => [m.i + (0.04 + 0.92 * x) * (w - m.i - m.d), h - m.b - (0.03 + 0.94 * y) * (h - m.a - m.b)];
+    if (!mini) {
+      [500, 1000, 1500].forEach((precio) => {
+        const [, y] = a(0, escala(precio, ...PRECIO));
+        texto(ctx, `$${precio.toLocaleString("en")}`, m.i - 8, y, C.suave, "right", 12);
+        ctx.strokeStyle = "#1a1e29"; ctx.beginPath(); ctx.moveTo(m.i + 1, y); ctx.lineTo(w - m.d, y); ctx.stroke();
+      });
+      marcasX.forEach(([valor, etiqueta]) => texto(ctx, etiqueta, a(valor, 0)[0], h - m.b + 14, C.suave, "center", 13));
+    }
+    return a;
+  }
+
+  const KMEANS = (() => {
+    const r = azar(7);
+    const puntos = LAPTOPS.map(([pantalla, precio]) => [
+      escala(pantalla + (r() - 0.5) * 0.3, ...PANTALLA), escala(precio, ...PRECIO),
+    ]);
+    const cercano = (p, centros) => centros.reduce((mejor, c, k) =>
+      Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(p[0] - centros[mejor][0], p[1] - centros[mejor][1]) ? k : mejor, 0);
+    let centros = [[0.1, 0.12], [0.2, 0.3], [0.95, 0.15]];
+    const pasos = [{ centros, grupos: null, texto: "1 · Pon 3 centros al azar" }];
+    for (let vuelta = 1; vuelta <= 15; vuelta++) {
+      const grupos = puntos.map((p) => cercano(p, centros));
+      pasos.push({ centros, grupos, vuelta, texto: "2 · Cada laptop se va con el centro más cercano" });
+      const nuevos = centros.map((c, k) => {
+        const mios = puntos.filter((_, j) => grupos[j] === k);
+        return mios.length ? [0, 1].map((e) => mios.reduce((s, p) => s + p[e], 0) / mios.length) : c;
+      });
+      const quietos = nuevos.every((c, k) => Math.hypot(c[0] - centros[k][0], c[1] - centros[k][1]) < 1e-6);
+      centros = nuevos;
+      if (quietos) { pasos.push({ centros, grupos, vuelta, texto: "✔ Los centros ya no se mueven: listo", fin: true }); break; }
+      pasos.push({ centros, grupos, vuelta, texto: "3 · Mueve cada centro al promedio de su grupo" });
+    }
+    return { puntos, pasos };
+  })();
+
+  const REGRESION = (() => {
+    const r = azar(3);
+    const datos = LAPTOPS.map(([, precio, nivel]) => ({ x: nivel / 3, y: escala(precio, ...PRECIO), dibujoX: nivel / 3 + (r() - 0.5) * 0.08 }));
+    let m = -0.25, b = 0.9;
+    const historia = [];
+    for (let i = 0; i < 70; i++) {
+      const error = datos.reduce((s, d) => s + Math.abs(m * d.x + b - d.y), 0) / datos.length;
+      historia.push({ m, b, error: error * (PRECIO[1] - PRECIO[0]) });
+      const gm = datos.reduce((s, d) => s + (m * d.x + b - d.y) * d.x, 0) / datos.length;
+      const gb = datos.reduce((s, d) => s + (m * d.x + b - d.y), 0) / datos.length;
+      m -= 1.0 * gm; b -= 1.0 * gb;
+    }
+    return { datos, historia };
+  })();
+
+  const ANIMACIONES = {
+    kmeans(canvas) {
+      const D = 1.2, { puntos, pasos } = KMEANS;
+      return animar(canvas, pasos.length * D, (l, t) => {
+        const { ctx, mini } = l;
+        const a = plano(l, "Pantalla (pulgadas)", "Precio (USD)",
+          [12, 13, 14, 15, 16, 17].map((p) => [escala(p, ...PANTALLA), `${p}"`]));
+        const k = Math.min(Math.floor(t / D), pasos.length - 1);
+        const f = suave(((t - k * D) / D) * 1.8);
+        const actual = pasos[k], previo = pasos[Math.max(k - 1, 0)];
+        const centros = actual.centros.map((c, i) => [mezcla(previo.centros[i][0], c[0], f), mezcla(previo.centros[i][1], c[1], f)]);
+        const asignando = actual.texto.startsWith("2");
+        puntos.forEach((p, j) => {
+          const [x, y] = a(...p);
+          if (asignando) {
+            const [cx, cy] = a(...centros[actual.grupos[j]]);
+            ctx.globalAlpha = 0.25 * (1 - f); ctx.strokeStyle = COLORES_GRUPO[actual.grupos[j]];
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(cx, cy); ctx.stroke(); ctx.globalAlpha = 1;
+          }
+          circulo(ctx, x, y, mini ? 5 : 5.5, actual.grupos ? COLORES_GRUPO[actual.grupos[j]] : C.apagado);
+        });
+        centros.forEach((c, i) => {
+          const [x, y] = a(...c);
+          circulo(ctx, x, y, mini ? 11 : 13, "#0f1117", 1);
+          ctx.strokeStyle = COLORES_GRUPO[i]; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(x, y, mini ? 9 : 11, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5); ctx.stroke();
+        });
+        if (!mini) {
+          texto(ctx, actual.texto, 80, 16, actual.fin ? C.verde : C.texto, "left", 17, 600);
+          if (actual.vuelta) texto(ctx, `Vuelta ${actual.vuelta}`, l.w - 20, 16, C.suave, "right");
+        }
+      });
+    },
+
+    regresion(canvas) {
+      const D = 0.08, { datos, historia } = REGRESION;
+      return animar(canvas, historia.length * D, (l, t) => {
+        const { ctx, w } = l;
+        const a = plano(l, "Nivel de procesador", "Precio (USD)", ["Celeron", "i3", "i5", "i7"].map((n, i) => [i / 3, n]));
+        const k = Math.min(Math.floor(t / D), historia.length - 1);
+        const { m, b, error } = historia[k];
+        datos.forEach((d) => {
+          const [x, y] = a(d.dibujoX, d.y), [, yl] = a(d.dibujoX, m * d.x + b);
+          ctx.strokeStyle = C.rojo; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, yl); ctx.stroke(); ctx.globalAlpha = 1;
+          circulo(ctx, x, y, 5, C.azul);
+        });
+        const [x0, y0] = a(-0.05, b - 0.05 * m), [x1, y1] = a(1.05, b + 1.05 * m);
+        ctx.strokeStyle = C.verde; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        texto(ctx, `Intento #${k + 1}`, 80, 16, C.suave, "left");
+        texto(ctx, `Error promedio: $${Math.round(error)}`, w - 20, 16, k === historia.length - 1 ? C.verde : C.naranja, "right", 20, 700);
+        const porNivel = Math.round((m * (PRECIO[1] - PRECIO[0])) / 3);
+        texto(ctx, `Cada nivel de procesador suma ${porNivel < 0 ? "−" : "+"}$${Math.abs(porNivel)}`, w - 20, 44, C.texto, "right", 15);
+      });
+    },
+
+    division(canvas) {
+      const r = azar(42), orden = LAPTOPS.map((_, i) => [r(), i]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+      const esTest = new Set(orden.slice(0, 24));
+      return animar(canvas, 4, ({ ctx, w, h }, t) => {
+        const tam = Math.min(18, (h - 40) / 9);
+        const colorear = suave(t - 1), mover = suave((t - 2) / 1.4);
+        let iTrain = 0, iTest = 0;
+        LAPTOPS.forEach((_, i) => {
+          const desde = [w / 2 - 6.5 * tam + (i % 13) * tam, 10 + Math.floor(i / 13) * tam];
+          const test = esTest.has(i), n = test ? iTest++ : iTrain++;
+          const hacia = test
+            ? [w * 0.72 + (n % 6) * tam, 34 + Math.floor(n / 6) * tam]
+            : [w * 0.08 + (n % 16) * tam, 34 + Math.floor(n / 16) * tam];
+          const color = colorear > 0.5 ? (test ? C.naranja : C.azul) : C.apagado;
+          circulo(ctx, mezcla(desde[0], hacia[0], mover) + tam / 2, mezcla(desde[1], hacia[1], mover) + tam / 2, tam * 0.36, color, 0.9);
+        });
+        ctx.globalAlpha = mover;
+        texto(ctx, "Train · 93 laptops · para aprender", w * 0.08, 12, C.azul, "left", 16, 600);
+        texto(ctx, "Test · 24 · el examen", w * 0.72, 12, C.naranja, "left", 16, 600);
+        ctx.globalAlpha = 1;
+      });
+    },
+
+    ram(canvas) {
+      const PEDAZOS = 6, D = 0.9;
+      return animar(canvas, PEDAZOS * D + 0.6, ({ ctx, w, h }, t) => {
+        const mitad = w / 2, bw = Math.min(110, (mitad - 90) / PEDAZOS), bh = Math.min(34, (h - 140) / 7);
+        const ramAlto = bh * 2 + 12, ramY = h - 34 - ramAlto;
+        [0, 1].forEach((lado) => {
+          const x0 = lado * mitad + 40, ramX = x0 + (mitad - 80) / 2 - bw * 0.7;
+          texto(ctx, lado ? "Por pedazos" : "Todo de golpe", x0, 14, lado ? C.verde : C.rojo, "left", 19, 700);
+          texto(ctx, "Archivo de 3,000,000 filas", x0, 44, C.suave, "left", 14);
+          const desborda = !lado && t > 2;
+          caja(ctx, ramX, ramY, bw * 1.4, ramAlto, "#141823", desborda ? C.rojo : C.linea, 10);
+          texto(ctx, "Tu RAM", ramX + bw * 0.7, h - 16, desborda ? C.rojo : C.suave, "center", 14);
+          for (let i = 0; i < PEDAZOS; i++) {
+            const archivo = [x0 + i * bw, 60];
+            let pos = archivo, ancho = bw - 6, alto = bh, color = C.azul, alfa = 1;
+            if (!lado) {
+              const f = suave(t / 1.8);
+              pos = [mezcla(archivo[0], ramX + bw * 0.2 + 3, f), mezcla(archivo[1], ramY + ramAlto - 6 - (i + 1) * bh, f)];
+              if (f === 1 && pos[1] < ramY) color = C.rojo;
+            } else {
+              const entra = suave((t - i * D) / (D * 0.45)), resume = suave((t - i * D - D * 0.5) / (D * 0.45));
+              pos = [mezcla(archivo[0], ramX + bw * 0.2 + 3, entra), mezcla(archivo[1], ramY + ramAlto - 6 - bh, entra)];
+              if (resume > 0) {
+                pos = [mezcla(pos[0], ramX + bw * 1.7 + i * 22, resume), mezcla(pos[1], ramY + ramAlto - 22, resume)];
+                ancho = mezcla(bw - 6, 16, resume); alto = mezcla(bh, 16, resume); color = C.verde;
+              }
+              if (entra === 0) alfa = 0.9;
+            }
+            ctx.globalAlpha = alfa; caja(ctx, pos[0], pos[1], ancho, alto - 4, color, null, 5); ctx.globalAlpha = 1;
+          }
+          if (lado) texto(ctx, "resumen", ramX + bw * 1.7, ramY + ramAlto - 40, C.verde, "left", 13);
+          if (desborda) texto(ctx, "💥 No cabe", ramX + bw * 1.6, ramY - bh * 2.5, C.rojo, "left", 20, 700);
+          if (lado && t > PEDAZOS * D) texto(ctx, "✔ Siempre cabe", ramX + bw * 1.6, ramY - bh * 1.2, C.verde, "left", 20, 700);
+        });
+      });
+    },
+
+    parquet(canvas) {
+      const COLUMNAS = ["tienda", "producto", "fecha", "precio"], FILAS = 8, PEDIDAS = [1, 3];
+      return animar(canvas, 3.4, ({ ctx, w, h }, t) => {
+        const mitad = w / 2, cw = Math.min(110, (mitad - 80) / 4), ch = Math.min(30, (h - 130) / FILAS);
+        [0, 1].forEach((lado) => {
+          const x0 = lado * mitad + 30, y0 = 90;
+          texto(ctx, lado ? "Parquet: guarda por columnas" : "CSV: guarda por filas", x0, 14, lado ? C.verde : C.naranja, "left", 19, 700);
+          let leidas = 0;
+          COLUMNAS.forEach((nombre, c) => {
+            const pedida = PEDIDAS.includes(c);
+            texto(ctx, nombre, x0 + c * cw + cw / 2, y0 - 18, pedida ? C.texto : C.suave, "center", 14, pedida ? 600 : 400);
+            for (let f = 0; f < FILAS; f++) {
+              const leida = lado ? pedida && t > 0.6 + (PEDIDAS.indexOf(c)) * 0.5 : t > 0.3 + f * 0.35;
+              if (leida) leidas++;
+              const color = leida ? (lado ? C.verde : C.naranja) : "#1b1f2b";
+              ctx.globalAlpha = leida ? 0.75 : 1;
+              caja(ctx, x0 + c * cw + 3, y0 + f * ch, cw - 6, ch - 5, color, null, 4);
+              ctx.globalAlpha = 1;
+            }
+          });
+          texto(ctx, `Celdas leídas: ${leidas} / ${FILAS * 4}`, x0, y0 + FILAS * ch + 26, leidas > FILAS * 2 ? C.naranja : C.verde, "left", 17, 600);
+        });
+        texto(ctx, 'pd.read_parquet(..., columns=["product_id", "price_mxn"])  →  solo producto y precio', w / 2, h - 14, C.suave, "center", 14);
+      });
+    },
+  };
+
+  const diapositivas = [...document.querySelectorAll("section")];
+  let detener = [];
+  let actual = Math.min(Number(location.hash.slice(1)) || 0, diapositivas.length - 1);
+
+  function mostrar(indice) {
+    actual = Math.max(0, Math.min(indice, diapositivas.length - 1));
+    diapositivas.forEach((d, i) => d.classList.toggle("activa", i === actual));
+    document.getElementById("barra").style.width = `${((actual + 1) / diapositivas.length) * 100}%`;
+    document.getElementById("contador").textContent = `${actual + 1} / ${diapositivas.length}`;
+    history.replaceState(null, "", `#${actual}`);
+    detener.forEach((parar) => parar());
+    detener = [...diapositivas[actual].querySelectorAll("canvas[data-anim]")]
+      .map((canvas) => ANIMACIONES[canvas.dataset.anim](canvas));
+  }
+
+  addEventListener("resize", () => mostrar(actual));
+
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(e.key)) mostrar(actual + 1);
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) mostrar(actual - 1);
+  });
+  document.addEventListener("click", (e) => mostrar(actual + (e.clientX > innerWidth / 3 ? 1 : -1)));
+  mostrar(actual);
+</script>
+</body>
+</html>

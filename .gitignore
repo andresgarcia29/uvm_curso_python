@@ -1,1 +1,3 @@
 .venv
+ai/ventas_grandes.*
+__pycache__/
